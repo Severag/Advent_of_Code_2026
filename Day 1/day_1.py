@@ -1,12 +1,8 @@
-import collections, heapq, itertools, re
-import numpy as np
+import collections
 
 
 def read_file(filename):
-    num_parse = lambda line: list(map(int, line.strip().split()))
-    str_parse = lambda line: line.strip().split()
-    regex = r""
-    regex_parse = lambda line: re.findall(regex, line)[0]
+    num_parse = lambda line: int(line.strip())
     
     with open(filename, 'r') as f:
         data = list(map(num_parse, f))
@@ -24,17 +20,29 @@ def solve(data, do_1=True, do_2=True):
 
 
 def part1(data):
-    return
+    counts = collections.Counter(data)
+    
+    total = 1
+    for (id, num) in counts.most_common(3):
+        total *= id
+    
+    return total
 
 
 
 def part2(data):
-    return
+    counts = collections.Counter(data)
+    
+    total = 1
+    for (id, num) in counts.most_common()[-1:-4:-1]:
+        total *= id
+    
+    return total
 
 
 
 if __name__ == '__main__':
-    puzzles = [['test_case.txt', None, None],
+    puzzles = [['test_case.txt', 186_276, 193_050],
                ['puzzle_input.txt', ]]
     
     try:
