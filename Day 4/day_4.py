@@ -3,13 +3,10 @@ import numpy as np
 
 
 def read_file(filename):
-    num_parse = lambda line: list(map(int, line.strip().split()))
-    str_parse = lambda line: line.strip().split()
-    regex = r""
-    regex_parse = lambda line: re.findall(regex, line)[0]
+    str_parse = lambda line: line.strip()
     
     with open(filename, 'r') as f:
-        data = list(map(num_parse, f))
+        data = list(map(str_parse, f))
     
     return data
 
@@ -24,17 +21,46 @@ def solve(data, do_1=True, do_2=True):
 
 
 def part1(data):
-    return
+    total = 0
+    
+    for barcode in data:
+        cost = 1
+        
+        while True:
+            bins = [''] * cost
+            
+            for idx,val in enumerate(barcode):
+                b_idx = idx % cost
+                
+                if val == '?':
+                    pass
+                elif len(bins[b_idx]) < 1:
+                    bins[b_idx] = val
+                elif bins[b_idx] != val:
+                    break
+                else:
+                    pass
+            else:  # no for loop breaks
+                break  # found the right cost
+            
+            cost += 1
+        
+        total += cost
+    
+    return total
 
 
 
 def part2(data):
-    return
+    merged = [''.join(data)]
+    
+    return part1(merged)
 
 
 
 if __name__ == '__main__':
-    puzzles = [['test_case.txt', None, None],
+    puzzles = [['test_case.txt', 16, None],
+               ['test_case_1.txt', None, 16],
                ['puzzle_input.txt', ]]
     
     try:
