@@ -1,7 +1,3 @@
-import collections, heapq, itertools, re
-import numpy as np
-
-
 def read_file(filename):
     str_parse = lambda line: line.strip()
     
