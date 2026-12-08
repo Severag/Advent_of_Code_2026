@@ -1,4 +1,5 @@
 import collections, re
+import numpy as np
 
 
 def read_file(filename):
@@ -56,56 +57,52 @@ def part1(data):
 
 
 def part2(data):
-    open_list = collections.deque([(2026, 0)])
-    dists2026 = dict()
-    founds = [False,] * 3
+    corners = [key for key,vals in data.items() if len(vals) == 2]
     
-    while not all(founds):
+    dists0 = get_distances(data, corners[0])
+    other_idx = 1 if dists0[corners[1]] <= dists0[corners[2]] else 2  # get nearest other corner's index
+    dists1 = get_distances(data, corners[other_idx])
+    
+    true_points = [(47,30),
+                   (29,59),
+                   (56,35)]
+    
+    graph_points = [(dists0[idx], dists1[idx]) for idx in [1,2,3]]
+    
+    A = np.ones((3,3), dtype=float)
+    B = np.ones_like(A)
+    
+    A[:2] = np.array(graph_points).T
+    B[:2] = np.array(true_points).T
+    
+    transform_mat = B @ np.linalg.inv(A)  # @ is alias for matrix multiplication
+    
+    graph2026 = np.ones((3,1), dtype=float)
+    graph2026[:2, 0] = (dists0[2026], dists1[2026])
+    
+    true2026 = transform_mat @ graph2026
+    
+    return tuple(int(val) for val in true2026[:2, 0])
+
+
+
+def get_distances(data, point_id):
+    open_list = collections.deque([(point_id, 0)])
+    dists_from_point = dict()
+    
+    while open_list:
         curr, dist = open_list.popleft()
         
-        if curr in dists2026:
+        if curr in dists_from_point:
             continue
         else:
-            dists2026[curr] = dist
-            
-            if 0 < curr < 4:
-                founds[curr - 1] = True
+            dists_from_point[curr] = dist
         
         for neighbor in data[curr]:
-            if neighbor not in dists2026:
+            if neighbor not in dists_from_point:
                 open_list.append((neighbor, dist + 1))
     
-    id_dists = [dists2026[val] for val in (1,2,3)]
-    min_dist = min(id_dists)
-    min_id = id_dists.index(min_dist)
-    
-    points = [(47,30),  # from problem description
-              (29,59),
-              (56,35)]
-    
-    x,y = points[min_id]
-    points.pop(min_id)
-    id_dists.pop(min_id)
-    
-    neg_xs = list(range(x - min_dist, x + 1))
-    neg_ys = list(range(y - min_dist, y + 1))
-    pos_xs = list(range(x, x + min_dist + 1))
-    pos_ys = list(range(y, y + min_dist + 1))
-    
-    perimeter = set(zip(neg_xs[::-1] + neg_xs + pos_xs + pos_xs[::-1], 
-                        neg_ys       + pos_ys + neg_ys + pos_ys))
-    
-    out = []
-    for cand in perimeter:
-        if all(manhattan_dist(cand, p) == d for p,d in zip(points, id_dists)):
-            out.append(cand)
-    
-    return out
-
-
-
-def manhattan_dist(point1, point2):
-    return abs(point1[0] - point2[0]) + abs(point1[1] - point2[1])
+    return dists_from_point
 
 
 
