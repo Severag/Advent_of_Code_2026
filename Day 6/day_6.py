@@ -80,7 +80,7 @@ def part2(data):
     graph2026 = np.ones((3,1), dtype=float)
     graph2026[:2, 0] = (dists0[2026], dists1[2026])
     
-    true2026 = transform_mat @ graph2026
+    true2026 = np.round(transform_mat @ graph2026, 0)
     
     return tuple(int(val) for val in true2026[:2, 0])
 
